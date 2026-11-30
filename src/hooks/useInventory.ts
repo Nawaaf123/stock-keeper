@@ -37,12 +37,21 @@ export function useInventory() {
   }, []);
 
   const fetchItems = useCallback(async () => {
-    const [itemsRes, stockRes] = await Promise.all([
-      supabase.from('inventory_items').select('id,name,sku,category,sub_category,min_stock,price,updated_at'),
-      supabase.from('warehouse_stock').select('item_id,warehouse_id,quantity'),
+    // Page through both tables: the backend caps each request at 1000 rows,
+    // and silently dropping rows made some products show 0 stock.
+    const fetchAll = async (table: 'inventory_items' | 'warehouse_stock', cols: string) => {
+      const out: any[] = [];
+      for (let from = 0; ; from += 1000) {
+        const { data, error } = await supabase.from(table).select(cols).order('id').range(from, from + 999);
+        if (error) return null;
+        out.push(...(data || []));
+        if (!data || data.length < 1000) return out;
+      }
+    };
+    const [itemsData, stockData] = await Promise.all([
+      fetchAll('inventory_items', 'id,name,sku,category,sub_category,min_stock,price,updated_at'),
+      fetchAll('warehouse_stock', 'item_id,warehouse_id,quantity'),
     ]);
-    const itemsData = itemsRes.data;
-    const stockData = stockRes.data;
     if (!itemsData || !stockData) return;
 
     const whName = new Map(warehousesRef.current.map(w => [w.id, w.name]));
