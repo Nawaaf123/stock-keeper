@@ -40,6 +40,7 @@ export function DriftMonitorView({ items, warehouses }: DriftMonitorViewProps) {
         const { data, error } = await supabase
           .from('stock_audit_log')
           .select('item_id, warehouse_id, delta')
+          .order('id')
           .range(from, from + pageSize - 1);
         if (error) throw error;
         if (!data || data.length === 0) break;

@@ -60,7 +60,7 @@ export function StockSummaryView({ items, orders, transactions, warehouses = [] 
     (async () => {
       const all: DailyDelta[] = [];
       for (let from = 0; ; from += 1000) {
-        const { data, error } = await supabase.rpc('stock_daily_deltas').range(from, from + 999);
+        const { data, error } = await supabase.rpc('stock_daily_deltas').order('item_id').order('warehouse_id').order('day').range(from, from + 999);
         if (error) { console.error(error); return; }
         all.push(...((data || []) as DailyDelta[]));
         if (!data || data.length < 1000) break;
@@ -68,7 +68,7 @@ export function StockSummaryView({ items, orders, transactions, warehouses = [] 
       const notes: ChangeNote[] = [];
       for (let from = 0; ; from += 1000) {
         const { data, error } = await (supabase as any).from('stock_change_notes')
-          .select('item_id,warehouse_id,delta,label,original_date,created_at').range(from, from + 999);
+          .select('item_id,warehouse_id,delta,label,original_date,created_at').order('id').range(from, from + 999);
         if (error) { console.error(error); break; }
         notes.push(...((data || []) as ChangeNote[]));
         if (!data || data.length < 1000) break;

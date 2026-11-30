@@ -3,6 +3,16 @@ import { InventoryItem, SortField, SortDirection, WarehouseStock, InventoryTrans
 import { supabase } from '@/integrations/supabase/client';
 import { getTotalQuantity } from '@/data/mockData';
 
+const fetchAllRows = async (build: () => any): Promise<any[] | null> => {
+  const out: any[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await build().range(from, from + 999);
+    if (error) return null;
+    out.push(...(data || []));
+    if (!data || data.length < 1000) return out;
+  }
+};
+
 export function useInventory() {
   const [items, setItems] = useState<InventoryItem[]>([]);
   const [warehousesList, setWarehousesList] = useState<Warehouse[]>([]);
@@ -87,6 +97,7 @@ export function useInventory() {
         .from('inventory_transactions')
         .select('id,item_id,warehouse_id,quantity,bol_number,bol_document_url,created_at,type')
         .order('created_at', { ascending: false })
+        .order('id')
         .range(from, from + pageSize - 1);
       if (error || !page) break;
       data.push(...page);
@@ -118,6 +129,7 @@ export function useInventory() {
         const { data, error } = await supabase
           .from('order_items')
           .select('order_id,item_id,warehouse_id,quantity,unit_price')
+          .order('id')
           .range(from, from + pageSize - 1);
         if (error || !data) return rows;
         rows.push(...data);
@@ -125,11 +137,10 @@ export function useInventory() {
       }
     };
 
-    const [ordersRes, orderItemsData] = await Promise.all([
-      (supabase as any).from('orders').select('id,shop_name,status,created_at,shipping_fee,cancelled_at,cancelled_reason').order('created_at', { ascending: false }),
+    const [ordersData, orderItemsData] = await Promise.all([
+      fetchAllRows(() => (supabase as any).from('orders').select('id,shop_name,status,created_at,shipping_fee,cancelled_at,cancelled_reason').order('created_at', { ascending: false }).order('id')),
       fetchAllOrderItems(),
     ]);
-    const ordersData = ordersRes.data;
     if (!ordersData) return;
 
     const whName = new Map(warehousesRef.current.map(w => [w.id, w.name]));
@@ -162,7 +173,7 @@ export function useInventory() {
   }, []);
 
   const fetchWholesalers = useCallback(async () => {
-    const { data } = await supabase.from('wholesalers').select('*').order('name');
+    const data = await fetchAllRows(() => supabase.from('wholesalers').select('*').order('name').order('id'));
     if (data) {
       setWholesalers(data.map(w => ({
         id: w.id,
@@ -176,7 +187,7 @@ export function useInventory() {
   }, []);
 
   const fetchPayments = useCallback(async () => {
-    const { data } = await (supabase as any).from('payments').select('*').order('payment_date', { ascending: false });
+    const data = await fetchAllRows(() => (supabase as any).from('payments').select('*').order('payment_date', { ascending: false }).order('id'));
     if (data) {
       setPayments(data.map((p: any) => ({
         id: p.id,
