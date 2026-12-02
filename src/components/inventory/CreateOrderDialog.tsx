@@ -43,6 +43,7 @@ export function CreateOrderDialog({ open, onOpenChange, items, warehouses, whole
   const [qtyInput, setQtyInput] = useState('1');
   const [shippingFee, setShippingFee] = useState<string>('');
   const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
   const skuRef = useRef<HTMLInputElement>(null);
   const linesScrollRef = useRef<HTMLDivElement>(null);
 
@@ -194,14 +195,15 @@ export function CreateOrderDialog({ open, onOpenChange, items, warehouses, whole
   };
 
   const handleSubmit = async () => {
-    if (saving) return;
+    if (savingRef.current) return;
     const result = validate();
     if (!result.ok) {
       toast.error(result.message || 'Order is not valid.');
       return;
     }
+    savingRef.current = true;
+    setSaving(true);
     try {
-      setSaving(true);
       await onCreateOrder(getShopName(), result.valid, Number(shippingFee) || 0);
       resetState();
       onOpenChange(false);
@@ -209,6 +211,7 @@ export function CreateOrderDialog({ open, onOpenChange, items, warehouses, whole
       console.error('Create order failed:', error);
       toast.error(error?.message ? `Could not create order: ${error.message}` : 'Could not create order. Please try again.');
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   };

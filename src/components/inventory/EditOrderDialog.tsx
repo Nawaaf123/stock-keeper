@@ -50,6 +50,8 @@ export function EditOrderDialog({ open, onOpenChange, order, items, warehouses, 
   const [openProductIdx, setOpenProductIdx] = useState<number | null>(null);
   const [openWarehouseIdx, setOpenWarehouseIdx] = useState<number | null>(null);
   const [openProductPickerLineId, setOpenProductPickerLineId] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
   const skuRef = useRef<HTMLInputElement>(null);
   const linesScrollRef = useRef<HTMLDivElement>(null);
 
@@ -200,17 +202,22 @@ export function EditOrderDialog({ open, onOpenChange, order, items, warehouses, 
   };
 
   const handleSave = async () => {
-    if (!order) return;
+    if (!order || savingRef.current) return;
     if (!isValid()) { toast.error('Check shop name, products, and quantities'); return; }
     const valid = lines
       .filter(l => l.itemId && l.warehouseId && l.quantity > 0)
       .map(l => ({ ...l, unitPrice: Number(l.unitPrice) || 0 }));
+    savingRef.current = true;
+    setSaving(true);
     try {
       await onUpdateOrder(order.id, shopName.trim(), valid, Number(shippingFee) || 0);
       toast.success('Order updated and inventory adjusted');
       onOpenChange(false);
     } catch (err: any) {
       toast.error(err?.message || 'Failed to update order');
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
     }
   };
 
@@ -555,8 +562,8 @@ export function EditOrderDialog({ open, onOpenChange, order, items, warehouses, 
         </div>
 
         <DialogFooter className="sticky bottom-0 z-10 gap-2 px-6 py-4 border-t bg-background flex-shrink-0">
-          <Button variant="outline" size="sm" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button size="sm" onClick={handleSave} disabled={!isValid()}>Save Changes</Button>
+          <Button variant="outline" size="sm" onClick={() => onOpenChange(false)} disabled={saving}>Cancel</Button>
+          <Button size="sm" onClick={handleSave} disabled={saving || !isValid()}>{saving ? 'Saving…' : 'Save Changes'}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
