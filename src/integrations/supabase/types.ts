@@ -21,6 +21,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           color?: string
           created_at?: string
@@ -47,6 +48,7 @@ export type Database = {
           sub_category: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -82,6 +84,7 @@ export type Database = {
           type: string
           warehouse_id: string
         }
+        ComputedFields: never
         Insert: {
           bol_document_url?: string | null
           bol_number?: string
@@ -129,6 +132,7 @@ export type Database = {
           unit_price: number
           warehouse_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -181,6 +185,7 @@ export type Database = {
           shop_name: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           cancelled_at?: string | null
           cancelled_reason?: string | null
@@ -211,6 +216,7 @@ export type Database = {
           order_id: string
           payment_date: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           created_at?: string
@@ -241,6 +247,7 @@ export type Database = {
           old_quantity: number
           warehouse_id: string
         }
+        ComputedFields: never
         Insert: {
           changed_at?: string
           delta: number
@@ -271,6 +278,7 @@ export type Database = {
           original_date: string
           warehouse_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           delta: number
@@ -298,6 +306,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           category_id: string
           created_at?: string
@@ -328,6 +337,7 @@ export type Database = {
           updated_at: string
           warehouse_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           item_id: string
@@ -369,6 +379,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           color?: string
           created_at?: string
@@ -400,6 +411,7 @@ export type Database = {
           phone: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address?: string
           contact_person?: string
@@ -429,7 +441,7 @@ export type Database = {
     Functions: {
       apply_stock_deltas: { Args: { _changes: Json }; Returns: undefined }
       stock_daily_deltas: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           day: string
           delta: number
